@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Journal merge wizard</title>
+<meta name="claude:search" content="A tool that merges exports from several journal and mood-tracker apps (Day One, Daylio, Apple Journal, Journey, CSV, JSON, PDF, text) into one dated timeline. You add files, check columns, dates and duplicates, then search the timeline or calendar and save it for Day One, a spreadsheet, Markdown or print. Yellow and white, with a map of coloured lines joining into one. Also called a diary converter or log format converter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171404);--ink:light-dark(#1d1905,#fff7d6);--soft:light-dark(#665f40,#c2b88f);--field:light-dark(#ffe99c,#3a3108);--pale:light-dark(#fff5d2,#262006);--line:light-dark(#dccf9b,#5a4f22);--act:light-dark(#c9094a,#ff7ba3);--on:light-dark(#fff,#2b0010);
+--c0:light-dark(#1857d0,#86b0ff);--c1:light-dark(#c9094a,#ff7ba3);--c2:light-dark(#0a7a50,#5ed3a2);--c3:light-dark(#7a35d8,#c29bff);--c4:light-dark(#b94f00,#ffa057);--c5:light-dark(#0b7285,#63cfe3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:0 max(16px,calc((100vw - 1040px)/2))}
+.top{background:var(--field);padding-top:24px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 6px}h3{font-size:18px;font-weight:800;margin:0;line-height:1.25}
+p{margin:0;max-width:66ch}.soft{color:var(--soft)}.sm{font-size:14px}
+.top p{margin-top:8px}
+#map{display:block;width:100%;margin-top:18px;overflow:visible}#map text{font:600 13px Figtree,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--field);stroke-width:5px;stroke-linejoin:round}#map .hit{fill:transparent;cursor:pointer}#map .hit:hover{fill:color-mix(in srgb,var(--ink) 10%,transparent)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px}
+nav a{flex:1;max-width:190px;padding:14px 4px;min-height:52px;color:var(--soft);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;text-align:center}
+nav a[aria-current]{color:var(--ink);border-color:var(--act)}nav b{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--act);color:var(--on);font-size:13px;line-height:22px}
+main.band{padding-block:28px 96px}
+button,.btn,select,input{font:inherit;color:inherit;min-height:44px;border-radius:12px}
+button,.btn{border:0;background:var(--field);padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:hover,.btn:hover{filter:brightness(.96)}button.go{background:var(--act);color:var(--on)}button.txt{background:none;padding:9px 8px;color:var(--act)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:default}
+select,input:not([type=file]){border:1.5px solid var(--line);background:var(--bg);padding:8px 12px;width:100%}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}input[type=file]:focus-visible+label{outline:3px solid var(--act);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#drop{display:grid;gap:12px;justify-items:start;border:2px dashed var(--line);border-radius:20px;padding:22px}#drop.over{background:var(--pale);border-color:var(--act)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gap{margin-top:16px}
+.file{display:grid;grid-template-columns:14px 1fr auto;gap:2px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.file i{width:14px;height:14px;border-radius:7px}.file .sm{overflow-wrap:anywhere}
+.end{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:28px}
+section.card{background:var(--pale);border-radius:20px;padding:20px;margin-top:16px;display:grid;gap:14px}
+.map{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center}.map small{grid-column:2;margin-top:-6px;color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.two>div{background:var(--bg);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
+.lost{display:grid;grid-template-columns:1fr minmax(0,170px);gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}details li{margin:6px 0}
+.tools{display:grid;grid-template-columns:1fr auto;gap:8px}.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 3px;margin:0 -3px}.chips button{flex:none}
+h2.mon{margin:30px 0 4px;font-size:22px}
+.e{display:grid;grid-template-columns:52px 1fr;gap:0 14px;position:relative}.e .d{padding-top:14px;font-weight:800;font-size:22px;line-height:1}.e .d small{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-top:4px}
+.e .b{border-left:5px solid var(--k);padding:12px 0 14px 16px;overflow-wrap:anywhere}.e .t{white-space:pre-line}.meta{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}.meta b{color:var(--k);font-weight:600}.meta button{min-height:32px;padding:0 4px;margin-left:auto;font-size:14px}
+mark{background:var(--field);color:inherit;border-radius:3px}
+.clip{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.b>.txt{padding:4px 0;min-height:36px}
+#cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px 32px;margin-top:20px}.mo h3{margin-bottom:8px}.mo div{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:14px}.mo span,.mo button{min-height:38px;padding:0;border-radius:9px;display:grid;place-items:center;font-size:14px}.mo span{color:var(--soft)}.mo button{color:var(--bg);background:var(--g)}
+.save{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.save button{display:grid;justify-items:start;text-align:start;gap:3px;padding:16px;border-radius:16px;align-content:start}.save span{font-weight:400;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50%;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 18px;display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:9}#toast button{background:none;color:inherit;text-decoration:underline}#toast span{padding:9px 10px 9px 0}
+@media(max-width:480px){.end .go{width:100%}}
+</style></head><body>
+<header class="band top">
+  <h1>Bring your old journals together</h1>
+  <p id="lead">Reading files</p>
+  <svg id="map" role="img" aria-label="When each app was used, joining into one timeline"></svg>
+</header>
+<nav class="band" aria-label="Steps"><a href="#files">Files</a><a href="#check">Check <b id="todo" hidden></b></a><a href="#timeline">Timeline</a><a href="#save">Save</a></nav>
+<main class="band">
+  <div id="v-files">
+    <div id="drop">
+      <h2>Add your exports</h2>
+      <p>Zip, JSON, CSV, HTML, PDF or text. Leave zips as they are. Files are read inside this page and are not uploaded.</p>
+      <input class="vh" type="file" id="pick" multiple accept=".zip,.json,.csv,.tsv,.html,.htm,.pdf,.txt,.md"><label class="btn" for="pick" style="background:var(--act);color:var(--on)">Choose files</label>
+      <details><summary>How do I get my export?</summary><ul style="padding-left:18px;margin:0">
+        <li><b>Day One:</b> export your journal as JSON. You get a zip.</li>
+        <li><b>Daylio:</b> More, Export Entries, CSV (table). The app's own backup file won't work here.</li>
+        <li><b>Apple Journal:</b> choose Export All Entries in Journal's settings. You get AppleJournalEntries.zip. Dates read best with the iPhone set to English.</li>
+        <li><b>Journey:</b> export as JSON. You get a zip.</li>
+        <li><b>Diarium, or any other app:</b> choose JSON or CSV if offered. You'll match the columns in the next step.</li>
+        <li><b>PDF only:</b> it works when each entry starts with its date on a line. Scanned pages have no text to read.</li></ul></details>
+    </div>
+    <div id="list" class="gap"></div>
+    <div class="end"><button class="txt" id="clear"></button><button class="go" id="next"></button></div>
+  </div>
+  <div id="v-check" hidden></div>
+  <div id="v-timeline" hidden>
+    <div class="tools"><input type="search" id="find" placeholder="Search every journal" aria-label="Search every journal"><select id="year" aria-label="Year"></select></div>
+    <div class="row" style="margin-top:8px"><button id="as-list">List</button><button id="as-cal">Calendar</button><button class="txt" id="flip" style="margin-left:auto"></button></div>
+    <div class="chips" id="chips"></div>
+    <p class="soft sm" id="count" role="status"></p>
+    <div id="feed"></div><div id="cal" hidden></div>
+    <button id="more" class="gap" hidden>Show more</button>
+  </div>
+  <div id="v-save" hidden>
+    <h2>Take it with you</h2><p id="savelead"></p>
+    <div class="save gap" id="outs"></div>
+    <p class="soft sm gap" id="photos"></p>
+  </div>
+</main>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<script src="core.js"></script><script src="sample.js"></script><script>
+{
+const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = n => n.toLocaleString(), many = (n, w, p = w + 's') => `${num(n)} ${n === 1 ? w : p}`;
+const nice = (d, o) => new Date(d + 'T12:00').toLocaleDateString(undefined, o || { day: 'numeric', month: 'short', year: 'numeric' });
+let S = { files: [], choices: {}, dates: {}, hidden: {}, n: 0, sample: false }, all = [], pairs = [], line = [], shown = 60, q = '', app = '', year = '', day = '', cal = false, newest = true, dl = null;
+
+// ---- state ----
+const color = f => `var(--c${f.n % 6})`;
+const fileOf = src => S.files.find(f => f.app === src);
+const build = () => {
+  all = S.files.flatMap(f => f.parts.flatMap((p, i) => p.entries.map((e, k) => { const id = `${f.n}-${i}-${k}`; return { ...e, id, src: f.app, date: S.dates[id] || e.date }; }))).filter(e => e.date || e.text || e.title);
+  pairs = Core.findPairs(all);
+  line = Core.merge(all, pairs, S.choices).filter(e => !S.hidden[e.id]);
+};
+const tables = () => S.files.flatMap(f => f.parts.map((p, i) => ({ f, p, i })).filter(x => x.p.kind === 'table' || x.p.askOrder));
+const lost = () => all.filter(e => !e.date && !S.hidden[e.id]);
+const open = () => ({ tab: tables().filter(x => !x.p.checked), sim: pairs.filter(p => !p.same && !S.choices[Core.key(p)]), lost: lost() });
+
+const LIB = 'https://cdnjs.cloudflare.com/ajax/libs/', got = {};
+const lib = u => got[u] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB + u; s.onload = ok; s.onerror = () => { delete got[u]; no(Error('A part of this page could not load. Check your connection and add the file again.')); }; document.head.append(s); });
+const pdfText = async buf => {
+  await lib('pdf.js/3.11.174/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = LIB + 'pdf.js/3.11.174/pdf.worker.min.js';
+  const doc = await pdfjsLib.getDocument({ data: buf }).promise; let out = '';
+  for (let i = 1; i <= doc.numPages; i++) {
+    say(`Reading page ${i} of ${doc.numPages}`); let y = null;
+    for (const t of (await (await doc.getPage(i)).getTextContent()).items) { const ny = t.transform[5]; if (y !== null && Math.abs(ny - y) > 3) out += '\n'; out += t.str; y = ny; }
+    out += '\n';
+  }
+  if (!out.trim()) throw Error('This PDF has no text in it. It may be a scan.');
+  return out;
+};
+const unpack = async file => {
+  if (/\.pdf$/i.test(file.name)) return [[file.name, await pdfText(await file.arrayBuffer())]];
+  if (!/\.zip$/i.test(file.name)) return [[file.name, await file.text()]];
+  await lib('jszip/3.10.1/jszip.min.js');
+  const z = await JSZip.loadAsync(file), out = [];
+  for (const e of Object.values(z.files)) if (!e.dir && !/__MACOSX|(^|\/)\.|(^|\/)index\.html$/.test(e.name) && /\.(json|csv|tsv|html?|txt|md)$/i.test(e.name)) out.push([e.name, await e.async('string')]);
+  if (!out.length) throw Error('No journal files inside this zip.');
+  return out;
+};
+const addFile = (name, docs) => {
+  const parts = [], bad = []; let why = '';
+  for (const [n, t] of docs) try { const p = Core.refresh(Core.read(n, t)); if (p.entries.length) parts.push(p); else bad.push(n); } catch (e) { bad.push(n); why = e instanceof SyntaxError ? 'The file looks damaged or cut short.' : e.message; }
+  if (!parts.length) throw Error(why || 'No dated entries found.');
+  // many one-entry files of the same app read as one source
+  const known = parts.filter(p => p.kind === 'known'), rest = parts.filter(p => p.kind !== 'known'), joined = known.length ? [{ app: known[0].app, kind: 'known', entries: known.flatMap(p => p.entries) }, ...rest] : rest;
+  let label = joined[0].kind === 'known' ? joined[0].app : name.replace(/\.\w+$/, ''), base = label, k = 2;
+  while (S.files.some(f => f.app === label)) label = `${base} ${k++}`;
+  const n = [0, 1, 2, 3, 4, 5].find(i => !S.files.some(f => f.n % 6 === i)) ?? S.n % 6;
+  S.files.push({ n: S.files.some(f => f.n === n) ? ++S.n * 6 + n : n, app: label, name, parts: joined, bad: bad.length });
+};
+const add = async list => {
+  if (!list.length) return;
+  if (S.sample) S = { files: [], choices: {}, dates: {}, hidden: {}, n: 0, sample: false };
+  const errs = []; let ok = 0;
+  for (const f of list) { say(`Reading ${f.name}`); try { addFile(f.name, await unpack(f)); ok++; } catch (e) { errs.push(`${f.name}: ${e.message || 'could not be read.'}`); } }
+  all = []; draw(); say(errs.length ? errs.join(' ') : `${many(ok, 'file')} added.`, null, errs.length ? 12000 : 4000);
+};
+
+// ---- toast with undo ----
+let timer; const say = (msg, undo, ms = 6000) => {
+  const t = $('toast'), b = t.lastElementChild; t.hidden = false; t.firstElementChild.textContent = msg; b.textContent = undo ? 'Undo' : 'Close';
+  b.onclick = () => { t.hidden = true; if (undo) { undo(); draw(); } }; clearTimeout(timer); timer = setTimeout(() => t.hidden = true, ms);
+};
+
+// ---- the map ----
+const drawMap = () => {
+  const svg = $('map'), W = svg.clientWidth, R = 26, src = S.files.map(f => ({ f, e: all.filter(e => e.src === f.app && e.date) })).filter(x => x.e.length);
+  if (!W || !src.length) { svg.setAttribute('height', 24); svg.innerHTML = ''; return; }
+  const mi = d => +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1, ms = src.flatMap(x => x.e.map(e => mi(e.date)));
+  const lo = ms.reduce((a, b) => Math.min(a, b)), hi = ms.reduce((a, b) => Math.max(a, b)), top = src.length * R + 18, H = top + 40, pad = 10, X = m => pad + (W - pad * 2) * (hi === lo ? .5 : (m - lo) / (hi - lo));
+  const bins = es => { const o = {}; es.forEach(e => o[mi(e.date)] = (o[mi(e.date)] || 0) + 1); return o; };
+  const dots = (es, y, c) => Object.entries(bins(es)).map(([m, n]) => `<circle cx="${X(+m)}" cy="${y}" r="${Math.min(7, 2.5 + Math.sqrt(n))}" fill="${c}"/>`).join('');
+  let h = '';
+  src.forEach(({ f, e }, i) => {
+    const y = 14 + i * R, k = e.map(x => mi(x.date)), a = X(k.reduce((p, c) => Math.min(p, c))), b = X(k.reduce((p, c) => Math.max(p, c))), drop = top - y, end = b + drop <= W - pad ? b + drop : b, lw = f.app.length * 7.4;
+    const right = b + 12 + lw < W && b + 12 < W - lw, lx = a - 12 - lw > 0 ? a - 12 : right ? b + 14 : a, anc = lx < a ? 'end' : 'start';
+    h += `<path d="M${a} ${y}H${b}L${end} ${top}" fill="none" stroke="${color(f)}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>${dots(e, y, color(f))}<text x="${lx}" y="${lx === a ? y - 9 : y + 4.5}" text-anchor="${anc}">${esc(f.app)}</text>`;
+  });
+  h += `<path d="M${pad} ${top}H${W - pad}" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>`;
+  const y0 = Math.floor(lo / 12), y1 = Math.floor(hi / 12), step = Math.ceil((y1 - y0 + 1) / Math.max(1, Math.floor(W / 52)));
+  for (let y = y0; y <= y1; y++) {
+    const a = X(Math.max(lo, y * 12)), b = X(Math.min(hi, y * 12 + 12));
+    if ((y - y0) % step === 0 && y * 12 >= lo && a < W - 34) h += `<path d="M${a} ${top - 7}v14" stroke="var(--ink)" stroke-width="2"/><text x="${a}" y="${top + 26}">${y}</text>`;
+    h += `<rect class="hit" data-y="${y}" x="${a}" y="0" width="${Math.max(6, b - a)}" height="${H}"><title>Show ${y}</title></rect>`;
+  }
+  svg.setAttribute('height', H); svg.innerHTML = h;
+};
+
+// ---- views ----
+const drawFiles = () => {
+  $('list').innerHTML = S.files.map(f => {
+    const es = all.filter(e => e.src === f.app), ds = es.map(e => e.date).filter(Boolean).sort(), kind = f.parts[0].kind === 'known' ? `Read as ${f.parts[0].app}` : f.parts[0].kind === 'table' ? 'Unknown layout, columns matched for you' : `${f.parts[0].app}, split wherever a line starts with a date`;
+    return `<div class="file"><i style="background:${color(f)}"></i><div><h3>${esc(f.app)}</h3><div class="sm soft">${esc(f.name)}. ${kind}.</div><div class="sm">${many(es.length, 'entry', 'entries')}${ds.length ? `, ${nice(ds[0])} to ${nice(ds.at(-1))}` : ''}${f.bad ? `. ${many(f.bad, 'file')} inside skipped` : ''}</div></div><button class="txt" data-rm="${f.n}" aria-label="Remove ${esc(f.app)}">Remove</button></div>`;
+  }).join('');
+  $('clear').textContent = S.sample ? 'Clear these examples' : S.files.length ? 'Remove all files' : 'Show me an example'; 
+  const o = open(), n = o.tab.length + o.sim.length + o.lost.length; $('next').hidden = !S.files.length; $('next').textContent = n ? `Check ${many(n, 'thing')}` : 'See the timeline';
+};
+const card = e => `<div><div class="meta" style="--k:${color(fileOf(e.src))}"><b>${esc(e.src)}</b>${esc(e.time)}</div>${e.title ? `<h3>${esc(e.title)}</h3>` : ''}${esc(e.text) || esc([e.mood, ...e.tags].filter(Boolean).join(', '))}</div>`;
+const LABEL = { date: 'Date', time: 'Time', title: 'Title', text: 'Text', mood: 'Mood', tags: 'Tags' };
+const drawCheck = () => {
+  const o = open(), T = tables(), by = Object.fromEntries(all.map(e => [e.id, e])), exact = pairs.filter(p => p.same), sim = pairs.filter(p => !p.same); let h = '';
+  const left = o.tab.length + o.sim.length + o.lost.length;
+  h += `<h2>${!S.files.length ? 'Nothing to check yet' : left ? `${many(left, 'thing')} to look at` : 'All checked'}</h2><p class="soft">${!S.files.length ? 'Add a file first.' : left ? 'You can skip these. Skipped entries without a date stay out of the timeline, and possible duplicates stay separate.' : 'Your timeline is ready.'}</p>`;
+  for (const { f, p, i } of T) {
+    const k = `${f.n}-${i}`, eg = p.entries.find(e => /^\D*\d{1,2}[-/.]\d{1,2}[-/.]\d/.test(e.raw) && e.date);
+    h += `<section class="card"><h3>${p.kind === 'table' ? `Are these the right columns for ${esc(f.app)}?` : `Dates in ${esc(f.app)}`}</h3>`;
+    if (p.kind === 'table') h += Core.FIELDS.map(c => { const v = p.map[c] && p.rows.map(r => r[p.map[c]]).find(Boolean); return `<div class="map"><label for="m-${k}-${c}">${LABEL[c]}</label><select id="m-${k}-${c}" data-map="${k}" data-f="${c}"><option value="">Not in this file</option>${p.cols.map(x => `<option${x === p.map[c] ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${v ? `<small>First value: ${esc(String(v).slice(0, 80))}</small>` : ''}</div>`; }).join('');
+    if (p.askOrder && eg) h += `<div><p><b>${esc(eg.raw)}</b> could be two different days. Which is it?</p><div class="row" style="margin-top:8px">${['dmy', 'mdy'].map(x => { const d = Core.parseDate(eg.raw, x).date; return d ? `<button data-ord="${k}" data-v="${x}" aria-pressed="${p.order === x}">${nice(d, { day: 'numeric', month: 'long', year: 'numeric' })}</button>` : ''; }).join('')}</div></div>`;
+    h += `<div>${p.checked ? '<span class="soft">Checked</span>' : `<button class="go" data-ok="${k}">Looks right</button>`}</div></section>`;
+  }
+  if (sim.length) h += `<section class="card"><h3>Same day, similar words</h3><p>Merging keeps the longer text and the mood and tags from both.</p>${sim.map(p => { const c = S.choices[Core.key(p)]; return `<div class="pair"><b>${nice(by[p.a].date)}</b><div class="two">${card(by[p.a])}${card(by[p.b])}</div><div class="row"><button data-pair="${esc(Core.key(p))}" data-v="merge" aria-pressed="${c === 'merge'}">Merge</button><button data-pair="${esc(Core.key(p))}" data-v="keep" aria-pressed="${c === 'keep'}">Keep both</button></div></div>`; }).join('')}</section>`;
+  if (o.lost.length) h += `<section class="card"><h3>${many(o.lost.length, 'entry has', 'entries have')} no date I could read</h3>${o.lost.slice(0, 40).map(e => `<div class="lost"><div><b>${esc(e.raw || 'No date')}</b><div class="sm">${esc((e.title || e.text).slice(0, 140))}</div><button class="txt" style="padding-left:0" data-out="${e.id}">Leave out</button></div><input type="date" id="d-${e.id}" data-date="${e.id}" aria-label="Date for this entry"></div>`).join('')}</section>`;
+  if (exact.length) h += `<details class="gap"><summary>${many(exact.length, 'identical copy', 'identical copies')} merged for you</summary>${exact.slice(0, 40).map(p => { const kept = S.choices[Core.key(p)] === 'keep'; return `<div class="lost"><div><b>${nice(by[p.a].date)}</b><div class="sm">${esc([...new Set([by[p.a].src, by[p.b].src])].join(' and '))}: ${esc((by[p.a].title || by[p.a].text || by[p.a].mood).slice(0, 90))}</div></div><button data-pair="${esc(Core.key(p))}" data-v="${kept ? 'merge' : 'keep'}">${kept ? 'Merge again' : 'Keep both'}</button></div>`; }).join('')}</details>`;
+  if (S.files.length) h += `<div class="end"><span></span><a class="btn" href="#timeline" style="background:var(--act);color:var(--on);text-decoration:none">See the timeline</a></div>`;
+  $('v-check').innerHTML = h;
+};
+// One grid per month that has entries; a day takes its app's colour, or two colours when apps overlap.
+const drawCal = hits => {
+  const days = {}, months = []; for (const e of hits) { (days[e.date] ??= []).push(...e.from); const m = e.date.slice(0, 7); if (months.at(-1) !== m) months.push(m); }
+  $('cal').innerHTML = months.slice(0, 36).map(m => {
+    const [y, k] = m.split('-').map(Number), lead = (new Date(y, k - 1, 1).getDay() + 6) % 7, n = new Date(y, k, 0).getDate(); let c = '<i></i>'.repeat(lead);
+    for (let i = 1; i <= n; i++) { const d = `${m}-${String(i).padStart(2, '0')}`, a = [...new Set(days[d] || [])].map(x => color(fileOf(x))); c += a.length ? `<button data-day="${d}" aria-label="${nice(d)}, ${esc([...new Set(days[d])].join(' and '))}" style="--g:linear-gradient(135deg,${a.map((x, j) => `${x} ${j / a.length * 100}% ${(j + 1) / a.length * 100}%`).join(',')})">${i}</button>` : `<span>${i}</span>`; }
+    return `<section class="mo"><h3>${nice(m + '-01', { month: 'long', year: 'numeric' })}</h3><div>${c}</div></section>`;
+  }).join('') + (months.length > 36 ? '<p class="soft">Showing 36 months. Choose a year above to see others.</p>' : '');
+};
+const drawLine = () => {
+  const years = [...new Set(line.map(e => e.date.slice(0, 4)))]; if (year && !years.includes(year)) year = ''; if (app && !fileOf(app)) app = '';
+  $('year').innerHTML = '<option value="">All years</option>' + years.map(y => `<option${y === year ? ' selected' : ''}>${y}</option>`).join('');
+  $('chips').innerHTML = [['', 'All'], ...S.files.map(f => [f.app, f.app])].map(([v, l]) => `<button data-app="${esc(v)}" aria-pressed="${v === app}">${esc(l)}</button>`).join('');
+  const w = q.toLowerCase().trim(), hits = line.filter(e => (!app || e.from.includes(app)) && (!year || e.date.startsWith(year)) && (!day || cal || e.date === day) && (!w || [e.title, e.text, e.mood, ...e.tags].join(' ').toLowerCase().includes(w)));
+  $('count').textContent = !line.length ? 'No entries yet. Add a file to begin.' : hits.length ? many(hits.length, 'entry', 'entries') + (hits.length < line.length ? ` of ${num(line.length)}` : '') : 'Nothing matches. Try another word or year.';
+  if (newest) hits.reverse();
+  $('as-list').setAttribute('aria-pressed', !cal); $('as-cal').setAttribute('aria-pressed', cal); $('feed').hidden = cal; $('cal').hidden = !cal;
+  $('flip').textContent = day && !cal ? 'Show every day' : newest ? 'Newest first' : 'Oldest first';
+  if (cal) { $('more').hidden = true; drawCal(hits); return; }
+  const hl = s => { if (!w) return esc(s); let o = '', i = 0, l = s.toLowerCase(), k; if (l.length !== s.length) return esc(s); while ((k = l.indexOf(w, i)) >= 0) { o += esc(s.slice(i, k)) + '<mark>' + esc(s.slice(k, k + w.length)) + '</mark>'; i = k + w.length; } return o + esc(s.slice(i)); };
+  let m = '', d = '';
+  $('feed').innerHTML = hits.slice(0, shown).map(e => {
+    const mk = e.date.slice(0, 7), nm = mk !== m, nd = e.date !== d; m = mk; d = e.date;
+    return `${nm ? `<h2 class="mon">${nice(e.date, { month: 'long', year: 'numeric' })}</h2>` : ''}<article class="e" style="--k:${color(fileOf(e.from[0]))}"><div class="d">${nd ? `${+e.date.slice(8)}<small>${nice(e.date, { weekday: 'short' })}</small>` : ''}</div><div class="b"><div class="meta">${e.from.map(s => `<b style="--k:${color(fileOf(s))}">${esc(s)}</b>`).join('')}<span>${esc(e.time)}</span>${e.mood ? `<span>Mood: ${hl(e.mood)}</span>` : ''}<button class="txt" data-hide="${e.id}" aria-label="Leave out this entry">Leave out</button></div>${e.title ? `<h3>${hl(e.title)}</h3>` : ''}${e.text ? `<div class="t${e.text.length > 320 || e.text.split('\n').length > 6 ? ' clip' : ''}">${hl(e.text)}</div>${e.text.length > 320 || e.text.split('\n').length > 6 ? '<button class="txt" data-more aria-expanded="false">Show all</button>' : ''}` : ''}${e.tags.length || e.media ? `<div class="meta">${hl(e.tags.join(', '))}${e.media ? `<span>${many(e.media, 'photo or clip', 'photos or clips')} in the original</span>` : ''}</div>` : ''}</div></article>`;
+  }).join('');
+  $('more').hidden = hits.length <= shown;
+};
+const OUT = [['dayone', 'Day One', 'A zip for Day One on any device. In Day One, open Settings, then Import. On a Mac, use File, then Import'], ['csv', 'Spreadsheet', 'One CSV row per entry, with its app. Day One on iPhone reads CSV too'], ['md', 'Markdown', 'A zip with one note per day, for Obsidian and similar apps'], ['print', 'Print', 'A clean page to open in your browser and print or save as PDF']];
+const drawSave = () => {
+  const m = line.reduce((n, e) => n + e.media, 0);
+  $('savelead').textContent = line.length ? `${many(line.length, 'entry', 'entries')}, ${nice(line[0].date)} to ${nice(line.at(-1).date)}. Import into a new, empty journal first, so you can check it before mixing it with anything.` : 'Add a file first.';
+  $('outs').innerHTML = OUT.map(([k, n, t]) => `<button data-out-as="${k}" ${line.length ? '' : 'disabled'}>${n}<span>${t}</span></button>`).join('');
+  $('photos').textContent = m ? `${many(m, 'photo or clip', 'photos or clips')} will not be copied. This saves words, dates, moods and tags, so keep your original exports.` : '';
+};
+const book = () => `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>My journals</title><style>body{font:12pt/1.55 Georgia,serif;max-width:40em;margin:2em auto;padding:0 1em}h2{margin-top:2em;break-after:avoid}h3{margin:1.4em 0 .1em;break-after:avoid}small{color:#555}p{white-space:pre-line;margin:.3em 0;orphans:3;widows:3}@media print{body{margin:0}}</style><h1>My journals, ${line[0].date.slice(0, 4)} to ${line.at(-1).date.slice(0, 4)}</h1>${line.map((e, i) => `${i && line[i - 1].date.slice(0, 7) === e.date.slice(0, 7) ? '' : `<h2>${nice(e.date, { month: 'long', year: 'numeric' })}</h2>`}<h3>${nice(e.date, { weekday: 'long', day: 'numeric', month: 'long' })}${e.title ? ': ' + esc(e.title) : ''}</h3><small>${esc([e.time, e.from.join(' and '), e.mood, e.tags.join(', ')].filter(Boolean).join(' · '))}</small><p>${esc(e.text)}</p>`).join('')}</html>`;
+const save = async k => {
+  try {
+    let name = 'journals.csv', data;
+    if (k === 'csv') data = Core.outCSV(line); if (k === 'print') { name = 'journals-to-print.html'; data = book(); }
+    if (k === 'dayone' || k === 'md') { await lib('jszip/3.10.1/jszip.min.js'); const z = new JSZip(); if (k === 'md') Core.outMd(line).forEach(f => z.file(f.name, f.text)); else z.file('Merged journals.json', Core.outDayOne(line)); name = k === 'md' ? 'journals-markdown.zip' : 'merged-journals-day-one.zip'; data = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' }); }
+    if (dl) await dl.save({ filename: name, data });
+    else if (window.claude) return say('Saving is not available in this view. Open the page on claude.ai while signed in.');
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = name; a.click(); }
+    say(k === 'print' ? 'Saved. Open the file in your browser, then print it.' : `Saved ${name}.`);
+  } catch (e) { say(e?.code === 'declined' ? 'Not saved.' : e?.code ? 'This view could not save the file. Try the page in a browser.' : e.message); }
+};
+const VIEWS = ['files', 'check', 'timeline', 'save'], view = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'files';
+const draw = () => {
+  build(); const v = view(), o = open(), n = o.tab.length + o.sim.length + o.lost.length;
+  $('lead').textContent = S.files.length ? `${many(all.length, 'entry', 'entries')} from ${many(S.files.length, 'export')}, now one timeline of ${num(line.length)}.${S.sample ? ' These are made-up examples. Add your own files to replace them.' : ''}` : 'Add an export from each app you have used. You get one timeline, in date order.';
+  $('todo').textContent = n; $('todo').hidden = !n;
+  VIEWS.forEach(x => $('v-' + x).hidden = x !== v); document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'));
+  drawMap(); ({ files: drawFiles, check: drawCheck, timeline: drawLine, save: drawSave })[v]();
+};
+const part = k => { const [n, i] = k.split('-'); return S.files.find(f => f.n == n).parts[i]; };
+const example = () => { S = { files: [], choices: {}, dates: {}, hidden: {}, n: 0, sample: true }; sampleFiles().forEach(f => addFile(...f)); };
+
+// ---- events ----
+document.addEventListener('click', e => {
+  const y = e.target.closest('.hit'); if (y) { year = y.dataset.y; app = day = ''; shown = 60; location.hash === '#timeline' ? draw() : location.hash = 'timeline'; return; }
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, id = b.id;
+  if (d.rm) { const i = S.files.findIndex(f => f.n == d.rm), [f] = S.files.splice(i, 1); draw(); say(`${f.app} removed.`, () => S.files.splice(i, 0, f)); }
+  else if (d.ord) { const p = part(d.ord); p.order = d.v; Core.refresh(p); draw(); }
+  else if (d.ok) { part(d.ok).checked = true; draw(); }
+  else if (d.pair) { const was = S.choices[d.pair]; S.choices[d.pair] = d.v; draw(); say(d.v === 'merge' ? 'Merged.' : 'Kept both.', () => { if (was) S.choices[d.pair] = was; else delete S.choices[d.pair]; }); }
+  else if (d.out || d.hide) { const k = d.out || d.hide; S.hidden[k] = 1; draw(); say('Left out.', () => delete S.hidden[k]); }
+  else if ('app' in d) { app = d.app; day = ''; shown = 60; drawLine(); }
+  else if (d.outAs) save(d.outAs);
+  else if ('more' in d) { const o = b.previousElementSibling.classList.toggle('clip'); b.textContent = o ? 'Show all' : 'Show less'; b.setAttribute('aria-expanded', !o); }
+  else if (d.day) { day = d.day; cal = false; drawLine(); }
+  else if (id === 'as-list' || id === 'as-cal') { cal = id === 'as-cal'; day = ''; shown = 60; drawLine(); }
+  else if (id === 'flip') { if (day && !cal) day = ''; else newest = !newest; shown = 60; drawLine(); }
+  else if (id === 'more') { shown += 100; drawLine(); }
+  else if (id === 'next') { const o = open(); location.hash = o.tab.length + o.sim.length + o.lost.length ? 'check' : 'timeline'; }
+  else if (id === 'clear') { const old = S; if (!S.files.length) example(); else { S = { files: [], choices: {}, dates: {}, hidden: {}, n: 0, sample: false }; say(old.sample ? 'Examples cleared.' : 'All files removed.', () => S = old); } draw(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'pick') { add([...t.files]); t.value = ''; }
+  else if (d.map) { const p = part(d.map); p.map[d.f] = t.value; if (d.f === 'date') Object.assign(p, Core.orderFor(p)); Core.refresh(p); draw(); $(t.id)?.focus(); }
+  else if (d.date && t.value) { S.dates[d.date] = t.value; draw(); say('Date added.', () => delete S.dates[d.date]); }
+  else if (t.id === 'year') { year = t.value; day = ''; shown = 60; drawLine(); }
+});
+$('find').addEventListener('input', e => { q = e.target.value; day = ''; shown = 60; drawLine(); });
+const drop = $('drop');
+addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); location.hash = 'files'; add([...e.dataTransfer.files]); });
+addEventListener('hashchange', () => { draw(); const n = document.querySelector('nav'); if (scrollY > n.offsetTop) scrollTo(0, document.querySelector('header').offsetHeight); });
+const ro = new ResizeObserver(() => drawMap());
+const start = d => { if (d?.S) { S = d.S; q = d.q || ''; $('find').value = q; } else example(); draw(); ro.observe($('map')); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => S.sample ? { q } : { S, q });
+hot?.ready ? hot.ready(start) : start(hot?.data);
+window.claude?.use?.('downloads').then(x => dl = x);
+}
+</script></body></html>
